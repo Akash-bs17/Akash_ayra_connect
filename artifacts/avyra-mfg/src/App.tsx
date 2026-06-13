@@ -4,21 +4,31 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import NotFound from "@/pages/not-found";
-
 import Landing from "@/pages/landing";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
 import Dashboard from "@/pages/dashboard";
+import RfqList from "@/pages/rfqs/index";
+import NewRfq from "@/pages/rfqs/new";
+import RfqDetail from "@/pages/rfqs/detail";
+import ManufacturerList from "@/pages/manufacturers/index";
+import ManufacturerDetail from "@/pages/manufacturers/detail";
+import MyQuotes from "@/pages/quotes/my";
+import Settings from "@/pages/settings";
 import AppLayout from "@/components/layout/AppLayout";
 
 const queryClient = new QueryClient();
 
-function ProtectedRoute({ component: Component, ...rest }: any) {
+function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, isLoading } = useAuth();
   const [, setLocation] = useLocation();
 
   if (isLoading) {
-    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-muted-foreground text-sm">Loading...</div>
+      </div>
+    );
   }
 
   if (!user) {
@@ -26,7 +36,15 @@ function ProtectedRoute({ component: Component, ...rest }: any) {
     return null;
   }
 
-  return <Component {...rest} />;
+  return <Component />;
+}
+
+function AppRoute({ component: Component }: { component: React.ComponentType }) {
+  return (
+    <AppLayout>
+      <ProtectedRoute component={Component} />
+    </AppLayout>
+  );
 }
 
 function Router() {
@@ -35,13 +53,30 @@ function Router() {
       <Route path="/" component={Landing} />
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
-      
       <Route path="/dashboard">
-        <AppLayout>
-          <ProtectedRoute component={Dashboard} />
-        </AppLayout>
+        <AppRoute component={Dashboard} />
       </Route>
-      
+      <Route path="/rfqs/new">
+        <AppRoute component={NewRfq} />
+      </Route>
+      <Route path="/rfqs/:id">
+        <AppRoute component={RfqDetail} />
+      </Route>
+      <Route path="/rfqs">
+        <AppRoute component={RfqList} />
+      </Route>
+      <Route path="/manufacturers/:id">
+        <AppRoute component={ManufacturerDetail} />
+      </Route>
+      <Route path="/manufacturers">
+        <AppRoute component={ManufacturerList} />
+      </Route>
+      <Route path="/quotes/my">
+        <AppRoute component={MyQuotes} />
+      </Route>
+      <Route path="/settings">
+        <AppRoute component={Settings} />
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { useGetMe, User } from "@workspace/api-client-react";
-import { setAuthTokenGetter } from "@workspace/api-client-react/src/custom-fetch";
+import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { useLocation } from "wouter";
 
 interface AuthContextType {
